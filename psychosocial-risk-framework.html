@@ -1,0 +1,1494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pan-EU Psychosocial Risk Analysis Framework</title>
+<script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --blue-900:#1e3a5f;--blue-700:#1e40af;--blue-600:#2563eb;--blue-500:#3b82f6;--blue-100:#dbeafe;--blue-50:#eff6ff;
+  --green-600:#16a34a;--green-500:#22c55e;--green-100:#dcfce7;--green-50:#f0fdf4;
+  --amber-600:#d97706;--amber-500:#f59e0b;--amber-100:#fef3c7;--amber-50:#fffbeb;
+  --red-600:#dc2626;--red-500:#ef4444;--red-100:#fee2e2;--red-50:#fef2f2;
+  --gray-900:#111827;--gray-700:#374151;--gray-600:#4b5563;--gray-500:#6b7280;
+  --gray-400:#9ca3af;--gray-300:#d1d5db;--gray-200:#e5e7eb;--gray-100:#f3f4f6;--gray-50:#f9fafb;
+  --sidebar-w:240px;--radius:8px;--shadow:0 1px 3px rgba(0,0,0,.1),0 1px 2px rgba(0,0,0,.06);
+  --shadow-md:0 4px 6px -1px rgba(0,0,0,.1),0 2px 4px -2px rgba(0,0,0,.1);
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--gray-50);color:var(--gray-900);line-height:1.5}
+.app{display:flex;min-height:100vh}
+.sidebar{width:var(--sidebar-w);background:var(--blue-900);color:#fff;padding:0;flex-shrink:0;display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:50}
+.sidebar-logo{padding:20px 16px;border-bottom:1px solid rgba(255,255,255,.1);font-size:14px;font-weight:700;letter-spacing:.5px}
+.sidebar-logo span{color:var(--blue-500);font-size:11px;display:block;margin-top:2px;font-weight:400;letter-spacing:1px;text-transform:uppercase}
+.sidebar-nav{flex:1;padding:12px 0}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 16px;cursor:pointer;font-size:14px;color:rgba(255,255,255,.7);transition:all .15s;border-left:3px solid transparent}
+.nav-item:hover{background:rgba(255,255,255,.08);color:#fff}
+.nav-item.active{background:rgba(255,255,255,.12);color:#fff;border-left-color:var(--blue-500)}
+.nav-item svg{width:18px;height:18px;flex-shrink:0}
+.nav-section{padding:8px 16px 4px;font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:rgba(255,255,255,.35);margin-top:8px}
+.main{margin-left:var(--sidebar-w);flex:1;min-width:0}
+.topbar{background:#fff;border-bottom:1px solid var(--gray-200);padding:12px 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:40}
+.topbar h1{font-size:18px;font-weight:600;color:var(--gray-900)}
+.topbar-actions{display:flex;gap:8px;align-items:center}
+.content{padding:24px}
+.card{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);border:1px solid var(--gray-200);overflow:hidden}
+.card-header{padding:16px 20px;border-bottom:1px solid var(--gray-100);display:flex;align-items:center;justify-content:space-between}
+.card-header h3{font-size:15px;font-weight:600}
+.card-body{padding:20px}
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:9999px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+.badge-low{background:var(--green-100);color:var(--green-600)}
+.badge-moderate{background:var(--amber-100);color:var(--amber-600)}
+.badge-high{background:var(--red-100);color:var(--red-600)}
+.badge-info{background:var(--blue-100);color:var(--blue-700)}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:6px;font-size:13px;font-weight:500;cursor:pointer;border:none;transition:all .15s}
+.btn-primary{background:var(--blue-600);color:#fff}.btn-primary:hover{background:var(--blue-700)}
+.btn-secondary{background:#fff;color:var(--gray-700);border:1px solid var(--gray-300)}.btn-secondary:hover{background:var(--gray-50)}
+.btn-success{background:var(--green-600);color:#fff}.btn-success:hover{background:#15803d}
+.btn-danger{background:var(--red-600);color:#fff}.btn-danger:hover{background:#b91c1c}
+.btn-sm{padding:5px 10px;font-size:12px}
+.btn-lg{padding:10px 24px;font-size:15px}
+.grid{display:grid;gap:16px}
+.grid-2{grid-template-columns:repeat(2,1fr)}
+.grid-3{grid-template-columns:repeat(3,1fr)}
+.grid-4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:900px){.grid-2,.grid-3,.grid-4{grid-template-columns:1fr}}
+.stat-card{padding:16px 20px}
+.stat-card .stat-label{font-size:12px;color:var(--gray-500);margin-bottom:4px;text-transform:uppercase;letter-spacing:.5px}
+.stat-card .stat-value{font-size:28px;font-weight:700}
+.stat-card .stat-sub{font-size:12px;color:var(--gray-500);margin-top:2px}
+.progress-bar{height:8px;background:var(--gray-200);border-radius:4px;overflow:hidden}
+.progress-fill{height:100%;border-radius:4px;transition:width .4s ease}
+.heatmap{display:grid;gap:2px;font-size:11px}
+.heatmap-cell{padding:6px 4px;text-align:center;border-radius:3px;font-weight:600;color:#fff;min-width:0}
+.heatmap-header{font-weight:600;color:var(--gray-600);padding:6px 4px;text-align:center;font-size:10px;text-transform:uppercase}
+.heatmap-row-label{font-weight:500;color:var(--gray-700);padding:6px 8px;text-align:left;font-size:12px;display:flex;align-items:center}
+.bar-chart{display:flex;flex-direction:column;gap:8px}
+.bar-row{display:flex;align-items:center;gap:8px}
+.bar-label{width:140px;font-size:12px;color:var(--gray-600);text-align:right;flex-shrink:0}
+.bar-track{flex:1;height:24px;background:var(--gray-100);border-radius:4px;overflow:hidden;position:relative}
+.bar-fill{height:100%;border-radius:4px;transition:width .5s ease;display:flex;align-items:center;padding:0 8px}
+.bar-value{font-size:11px;font-weight:600;color:#fff;white-space:nowrap}
+.table{width:100%;border-collapse:collapse;font-size:13px}
+.table th{text-align:left;padding:10px 12px;background:var(--gray-50);border-bottom:2px solid var(--gray-200);font-weight:600;color:var(--gray-600);font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+.table td{padding:10px 12px;border-bottom:1px solid var(--gray-100);vertical-align:middle}
+.table tr:hover td{background:var(--gray-50)}
+.form-group{margin-bottom:16px}
+.form-label{display:block;font-size:13px;font-weight:500;color:var(--gray-700);margin-bottom:4px}
+.form-input,.form-select{width:100%;padding:8px 12px;border:1px solid var(--gray-300);border-radius:6px;font-size:14px;background:#fff}
+.form-input:focus,.form-select:focus{outline:none;border-color:var(--blue-500);box-shadow:0 0 0 3px rgba(59,130,246,.15)}
+.radio-group{display:flex;gap:0;margin-top:8px}
+.radio-option{flex:1;text-align:center;padding:10px 4px;border:1px solid var(--gray-300);cursor:pointer;font-size:13px;transition:all .15s;background:#fff}
+.radio-option:first-child{border-radius:6px 0 0 6px}
+.radio-option:last-child{border-radius:0 6px 6px 0}
+.radio-option:not(:first-child){border-left:0}
+.radio-option:hover{background:var(--blue-50)}
+.radio-option.selected{background:var(--blue-600);color:#fff;border-color:var(--blue-600)}
+.radio-option.selected+.radio-option{border-left-color:var(--blue-600)}
+.survey-question{background:#fff;border:1px solid var(--gray-200);border-radius:var(--radius);padding:20px;margin-bottom:12px}
+.survey-question .q-number{font-size:11px;color:var(--gray-400);margin-bottom:4px;text-transform:uppercase;letter-spacing:.5px}
+.survey-question .q-text{font-size:15px;font-weight:500;color:var(--gray-800);margin-bottom:12px}
+.anonymity-notice{background:var(--blue-50);border:1px solid var(--blue-100);border-radius:var(--radius);padding:16px 20px;margin-bottom:20px;display:flex;gap:12px;align-items:flex-start}
+.anonymity-notice svg{width:20px;height:20px;color:var(--blue-600);flex-shrink:0;margin-top:2px}
+.anonymity-notice p{font-size:13px;color:var(--blue-700);line-height:1.5}
+.gauge{position:relative;width:160px;height:80px;margin:0 auto}
+.tabs{display:flex;gap:0;border-bottom:2px solid var(--gray-200);margin-bottom:20px}
+.tab{padding:8px 16px;font-size:13px;font-weight:500;color:var(--gray-500);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;transition:all .15s}
+.tab:hover{color:var(--gray-700)}
+.tab.active{color:var(--blue-600);border-bottom-color:var(--blue-600)}
+.filter-bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:20px;padding:12px 16px;background:var(--gray-50);border-radius:var(--radius);border:1px solid var(--gray-200)}
+.filter-bar label{font-size:12px;font-weight:500;color:var(--gray-600)}
+.filter-bar select{padding:4px 8px;border:1px solid var(--gray-300);border-radius:4px;font-size:12px;background:#fff}
+.risk-indicator{width:12px;height:12px;border-radius:50%;display:inline-block;margin-right:6px}
+.modal-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:100}
+.modal{background:#fff;border-radius:12px;box-shadow:0 25px 50px -12px rgba(0,0,0,.25);max-width:560px;width:90%;max-height:85vh;overflow-y:auto;padding:24px}
+.modal h2{font-size:18px;font-weight:600;margin-bottom:16px}
+.alert{padding:12px 16px;border-radius:6px;font-size:13px;margin-bottom:12px;display:flex;gap:8px;align-items:flex-start}
+.alert-info{background:var(--blue-50);border:1px solid var(--blue-100);color:var(--blue-700)}
+.alert-warning{background:var(--amber-50);border:1px solid var(--amber-100);color:var(--amber-600)}
+.alert-danger{background:var(--red-50);border:1px solid var(--red-100);color:var(--red-600)}
+.action-status{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600}
+.status-open{background:var(--gray-100);color:var(--gray-600)}
+.status-progress{background:var(--blue-100);color:var(--blue-700)}
+.status-done{background:var(--green-100);color:var(--green-600)}
+.empty-state{text-align:center;padding:60px 20px;color:var(--gray-400)}
+.empty-state svg{width:48px;height:48px;margin-bottom:12px}
+.empty-state h3{font-size:16px;margin-bottom:4px;color:var(--gray-600)}
+.empty-state p{font-size:13px}
+.tooltip{position:relative;cursor:help}
+.ci-bar{display:flex;align-items:center;height:6px;background:var(--gray-200);border-radius:3px;position:relative;margin-top:4px}
+.ci-fill{height:100%;border-radius:3px;position:absolute}
+.wave-tag{font-size:10px;padding:1px 6px;border-radius:3px;background:var(--gray-200);color:var(--gray-600)}
+.trend-up{color:var(--red-600)}
+.trend-down{color:var(--green-600)}
+.trend-flat{color:var(--gray-500)}
+.section-title{font-size:13px;font-weight:600;color:var(--gray-500);text-transform:uppercase;letter-spacing:1px;margin-bottom:12px}
+.intervention-card{border-left:4px solid;padding:12px 16px;margin-bottom:8px;background:var(--gray-50);border-radius:0 var(--radius) var(--radius) 0}
+.intervention-card.primary{border-left-color:var(--blue-500)}
+.intervention-card.secondary{border-left-color:var(--amber-500)}
+.intervention-card.tertiary{border-left-color:var(--gray-400)}
+.intervention-card h4{font-size:13px;font-weight:600;margin-bottom:2px}
+.intervention-card p{font-size:12px;color:var(--gray-600)}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect, useMemo, useCallback, useRef } = React;
+
+// ================================================================
+// SECTION 1: CONSTANTS & CONFIGURATION
+// ================================================================
+const RISK_THRESHOLDS = { low: 33, moderate: 66 };
+const MIN_GROUP_N = 7;
+const COMPOSITE_WEIGHTS = {
+  demands: 0.35, role_org: 0.20, leadership_support: 0.25, security_change: 0.20
+};
+const DOMAIN_CLUSTERS = {
+  demands: ['quantitative_demands','work_pace','emotional_demands','work_life_conflict'],
+  role_org: ['role_clarity','role_conflicts','possibilities_for_development'],
+  leadership_support: ['social_support','quality_of_leadership','sense_of_community'],
+  security_change: ['influence_at_work','job_insecurity']
+};
+const CONSTRUCT_LABELS = {
+  quantitative_demands: 'Quantitative Demands',
+  work_pace: 'Work Pace',
+  emotional_demands: 'Emotional Demands',
+  influence_at_work: 'Influence at Work',
+  possibilities_for_development: 'Development Possibilities',
+  role_clarity: 'Role Clarity',
+  role_conflicts: 'Role Conflicts',
+  social_support: 'Social Support',
+  quality_of_leadership: 'Quality of Leadership',
+  job_insecurity: 'Job Insecurity',
+  work_life_conflict: 'Work-Life Conflict',
+  sense_of_community: 'Sense of Community',
+  hse_demands: 'HSE Demands',
+  hse_control: 'HSE Control',
+  hse_support: 'HSE Support',
+  hse_relationships: 'HSE Relationships',
+  hse_role: 'HSE Role',
+  hse_change: 'HSE Change'
+};
+
+// ================================================================
+// SECTION 2: SURVEY DEFINITIONS
+// ================================================================
+const COPSOQ_DEFINITION = {
+  survey_id: "copsoq3_core_en_v1",
+  instrument: "COPSOQ_III_CORE",
+  version: "1.0",
+  locale: "en-GB",
+  scales: {
+    freq_5: { min:1, max:5, labels:["Never","Seldom","Sometimes","Often","Always"] },
+    extent_5: { min:1, max:5, labels:["To a very small extent","To a small extent","Somewhat","To a large extent","To a very large extent"] }
+  },
+  constructs: [
+    { key:"quantitative_demands", label:"Quantitative Demands", direction:"adverse", cluster:"demands",
+      items:["qd1","qd2","qd3"] },
+    { key:"work_pace", label:"Work Pace", direction:"adverse", cluster:"demands",
+      items:["wp1","wp2","wp3"] },
+    { key:"emotional_demands", label:"Emotional Demands", direction:"adverse", cluster:"demands",
+      items:["ed1","ed2","ed3"] },
+    { key:"influence_at_work", label:"Influence at Work", direction:"protective", cluster:"security_change",
+      items:["iw1","iw2","iw3"] },
+    { key:"possibilities_for_development", label:"Development Possibilities", direction:"protective", cluster:"role_org",
+      items:["pd1","pd2","pd3"] },
+    { key:"role_clarity", label:"Role Clarity", direction:"protective", cluster:"role_org",
+      items:["rc1","rc2","rc3"] },
+    { key:"role_conflicts", label:"Role Conflicts", direction:"adverse", cluster:"role_org",
+      items:["rcf1","rcf2","rcf3"] },
+    { key:"social_support", label:"Social Support", direction:"protective", cluster:"leadership_support",
+      items:["ss1","ss2","ss3"] },
+    { key:"quality_of_leadership", label:"Quality of Leadership", direction:"protective", cluster:"leadership_support",
+      items:["ql1","ql2","ql3"] },
+    { key:"job_insecurity", label:"Job Insecurity", direction:"adverse", cluster:"security_change",
+      items:["ji1","ji2","ji3"] },
+    { key:"work_life_conflict", label:"Work-Life Conflict", direction:"adverse", cluster:"demands",
+      items:["wlc1","wlc2","wlc3"] },
+    { key:"sense_of_community", label:"Sense of Community", direction:"protective", cluster:"leadership_support",
+      items:["sc1","sc2","sc3"] }
+  ],
+  items: {
+    qd1:{id:"qd1",text:"How often do you have too much work to do?",scale:"freq_5",reverse_coded:false,required:true},
+    qd2:{id:"qd2",text:"How often do you fall behind in your work?",scale:"freq_5",reverse_coded:false,required:true},
+    qd3:{id:"qd3",text:"How often do you have enough time for all your work tasks?",scale:"freq_5",reverse_coded:true,required:true},
+    wp1:{id:"wp1",text:"How often do you have to work at a very fast pace?",scale:"freq_5",reverse_coded:false,required:true},
+    wp2:{id:"wp2",text:"How often is it necessary to maintain a high work pace?",scale:"freq_5",reverse_coded:false,required:true},
+    wp3:{id:"wp3",text:"How often do you work under time pressure?",scale:"freq_5",reverse_coded:false,required:true},
+    ed1:{id:"ed1",text:"How often does your work put you in emotionally difficult situations?",scale:"freq_5",reverse_coded:false,required:true},
+    ed2:{id:"ed2",text:"How often do you have to deal with other people's personal problems at work?",scale:"freq_5",reverse_coded:false,required:true},
+    ed3:{id:"ed3",text:"How often is your work emotionally demanding?",scale:"freq_5",reverse_coded:false,required:true},
+    iw1:{id:"iw1",text:"How often do you have influence on the amount of work assigned to you?",scale:"freq_5",reverse_coded:false,required:true},
+    iw2:{id:"iw2",text:"How often can you influence decisions about your work?",scale:"freq_5",reverse_coded:false,required:true},
+    iw3:{id:"iw3",text:"How often do you have a say in choosing who you work with?",scale:"freq_5",reverse_coded:false,required:true},
+    pd1:{id:"pd1",text:"Does your work give you the opportunity to develop your skills?",scale:"extent_5",reverse_coded:false,required:true},
+    pd2:{id:"pd2",text:"Can you use your skills and expertise in your work?",scale:"extent_5",reverse_coded:false,required:true},
+    pd3:{id:"pd3",text:"Does your work offer good opportunities for professional growth?",scale:"extent_5",reverse_coded:false,required:true},
+    rc1:{id:"rc1",text:"Do you know exactly what is expected of you at work?",scale:"extent_5",reverse_coded:false,required:true},
+    rc2:{id:"rc2",text:"Do you know exactly what your responsibilities are?",scale:"extent_5",reverse_coded:false,required:true},
+    rc3:{id:"rc3",text:"Are the objectives of your work clearly defined?",scale:"extent_5",reverse_coded:false,required:true},
+    rcf1:{id:"rcf1",text:"How often are you given tasks that conflict with each other?",scale:"freq_5",reverse_coded:false,required:true},
+    rcf2:{id:"rcf2",text:"How often do you receive contradictory requests from different people?",scale:"freq_5",reverse_coded:false,required:true},
+    rcf3:{id:"rcf3",text:"How often do you have to do things that you feel should be done differently?",scale:"freq_5",reverse_coded:false,required:true},
+    ss1:{id:"ss1",text:"How often do you get help and support from your colleagues?",scale:"freq_5",reverse_coded:false,required:true},
+    ss2:{id:"ss2",text:"How often are your colleagues willing to listen to your work-related problems?",scale:"freq_5",reverse_coded:false,required:true},
+    ss3:{id:"ss3",text:"How often do you get help and support from your immediate supervisor?",scale:"freq_5",reverse_coded:false,required:true},
+    ql1:{id:"ql1",text:"To what extent does your supervisor ensure good development opportunities?",scale:"extent_5",reverse_coded:false,required:true},
+    ql2:{id:"ql2",text:"To what extent does your supervisor give high priority to job satisfaction?",scale:"extent_5",reverse_coded:false,required:true},
+    ql3:{id:"ql3",text:"To what extent does your supervisor plan the work well?",scale:"extent_5",reverse_coded:false,required:true},
+    ji1:{id:"ji1",text:"How often do you worry about becoming unemployed?",scale:"freq_5",reverse_coded:false,required:true},
+    ji2:{id:"ji2",text:"How often do you worry about new technology making your skills redundant?",scale:"freq_5",reverse_coded:false,required:true},
+    ji3:{id:"ji3",text:"How often do you worry about being transferred against your will?",scale:"freq_5",reverse_coded:false,required:true},
+    wlc1:{id:"wlc1",text:"How often does your work drain so much energy that it negatively affects your private life?",scale:"freq_5",reverse_coded:false,required:true},
+    wlc2:{id:"wlc2",text:"How often do the demands of your work interfere with your home and family life?",scale:"freq_5",reverse_coded:false,required:true},
+    wlc3:{id:"wlc3",text:"How often does your private life drain so much energy that it affects your work?",scale:"freq_5",reverse_coded:false,required:true},
+    sc1:{id:"sc1",text:"Is there a good atmosphere between you and your colleagues?",scale:"extent_5",reverse_coded:false,required:true},
+    sc2:{id:"sc2",text:"Do you feel part of a community at your workplace?",scale:"extent_5",reverse_coded:false,required:true},
+    sc3:{id:"sc3",text:"Is there good cooperation between colleagues at your workplace?",scale:"extent_5",reverse_coded:false,required:true}
+  },
+  rules: { min_answer_rate_per_construct: 0.5, min_group_n: 7 }
+};
+
+// ================================================================
+// SECTION 3: SCORING ENGINE (per TRD §5)
+// ================================================================
+function normalize5pt(raw) { return ((raw - 1) / 4) * 100; }
+function reverseRaw(raw, min=1, max=5) { return (max + min) - raw; }
+
+function scoreConstruct(responses, construct, itemsMeta) {
+  const itemScores = [];
+  for (const itemId of construct.items) {
+    if (responses[itemId] === undefined || responses[itemId] === null) continue;
+    let raw = responses[itemId];
+    const meta = itemsMeta[itemId];
+    if (meta.reverse_coded) raw = reverseRaw(raw);
+    itemScores.push(normalize5pt(raw));
+  }
+  const answered = itemScores.length;
+  const total = construct.items.length;
+  if (total === 0 || answered / total < 0.5) return null;
+  const constructScore = itemScores.reduce((a,b)=>a+b,0) / itemScores.length;
+  const riskScore = construct.direction === 'adverse' ? constructScore : 100 - constructScore;
+  let riskLevel;
+  if (riskScore <= RISK_THRESHOLDS.low) riskLevel = 'low';
+  else if (riskScore <= RISK_THRESHOLDS.moderate) riskLevel = 'moderate';
+  else riskLevel = 'high';
+  return { constructScore: Math.round(constructScore*10)/10, riskScore: Math.round(riskScore*10)/10, riskLevel, answered, total };
+}
+
+function scoreAllConstructs(responses, survey) {
+  const results = {};
+  for (const c of survey.constructs) {
+    results[c.key] = scoreConstruct(responses, c, survey.items);
+  }
+  return results;
+}
+
+function computeCompositeRisk(domainScores) {
+  let totalWeight = 0, weightedSum = 0;
+  for (const [cluster, keys] of Object.entries(DOMAIN_CLUSTERS)) {
+    const w = COMPOSITE_WEIGHTS[cluster] || 0.25;
+    const validScores = keys.map(k => domainScores[k]?.riskScore).filter(v => v != null);
+    if (validScores.length > 0) {
+      const clusterMean = validScores.reduce((a,b)=>a+b,0) / validScores.length;
+      weightedSum += w * clusterMean;
+      totalWeight += w;
+    }
+  }
+  if (totalWeight === 0) return null;
+  const composite = weightedSum / totalWeight;
+  let level;
+  if (composite < 35) level = 'low';
+  else if (composite < 60) level = 'moderate';
+  else level = 'high';
+  return { score: Math.round(composite*10)/10, level };
+}
+
+function computePriority(meanRisk, trendDelta=0, prevalence=0) {
+  const trendNorm = Math.min(Math.max(trendDelta / 20, -1), 1) * 50 + 50;
+  const prevNorm = prevalence * 100;
+  return 0.5 * meanRisk + 0.3 * trendNorm + 0.2 * prevNorm;
+}
+
+// ================================================================
+// SECTION 4: SYNTHETIC DATA GENERATOR
+// ================================================================
+function gaussRandom(mean, std) {
+  let u=0, v=0;
+  while(u===0) u=Math.random();
+  while(v===0) v=Math.random();
+  const z = Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);
+  return Math.round(Math.min(5, Math.max(1, mean + z * std)));
+}
+
+function generateSyntheticData(nRespondents = 240) {
+  const segments = [
+    { dept:'Engineering', country:'DE', n:50, profiles:{ quantitative_demands:2.2, work_pace:2.5, emotional_demands:1.8, influence_at_work:3.8, possibilities_for_development:4.0, role_clarity:4.2, role_conflicts:2.0, social_support:3.5, quality_of_leadership:3.3, job_insecurity:1.5, work_life_conflict:2.8, sense_of_community:4.0 }},
+    { dept:'Sales', country:'GB', n:45, profiles:{ quantitative_demands:3.5, work_pace:4.0, emotional_demands:2.8, influence_at_work:3.0, possibilities_for_development:3.2, role_clarity:3.0, role_conflicts:3.2, social_support:3.0, quality_of_leadership:2.8, job_insecurity:2.5, work_life_conflict:3.8, sense_of_community:3.2 }},
+    { dept:'Customer Service', country:'GB', n:55, profiles:{ quantitative_demands:3.8, work_pace:3.5, emotional_demands:4.2, influence_at_work:2.0, possibilities_for_development:2.5, role_clarity:3.5, role_conflicts:3.5, social_support:2.8, quality_of_leadership:2.5, job_insecurity:3.0, work_life_conflict:3.5, sense_of_community:2.8 }},
+    { dept:'HR', country:'EE', n:30, profiles:{ quantitative_demands:2.5, work_pace:2.2, emotional_demands:2.5, influence_at_work:3.5, possibilities_for_development:3.8, role_clarity:4.0, role_conflicts:2.2, social_support:4.0, quality_of_leadership:3.8, job_insecurity:1.8, work_life_conflict:2.2, sense_of_community:4.2 }},
+    { dept:'Management', country:'DE', n:35, profiles:{ quantitative_demands:3.8, work_pace:3.5, emotional_demands:3.0, influence_at_work:4.2, possibilities_for_development:3.5, role_clarity:3.2, role_conflicts:3.0, social_support:3.2, quality_of_leadership:3.0, job_insecurity:2.0, work_life_conflict:3.8, sense_of_community:3.5 }},
+    { dept:'Finance', country:'EE', n:25, profiles:{ quantitative_demands:3.0, work_pace:3.2, emotional_demands:2.0, influence_at_work:3.0, possibilities_for_development:3.0, role_clarity:3.8, role_conflicts:2.5, social_support:3.2, quality_of_leadership:3.0, job_insecurity:2.2, work_life_conflict:2.8, sense_of_community:3.5 }}
+  ];
+
+  const allResponses = [];
+  let rid = 1;
+  for (const seg of segments) {
+    for (let i=0; i<seg.n; i++) {
+      const resp = { id:`R${String(rid++).padStart(4,'0')}`, department:seg.dept, country:seg.country, answers:{} };
+      for (const construct of COPSOQ_DEFINITION.constructs) {
+        const mean = seg.profiles[construct.key] || 3;
+        for (const itemId of construct.items) {
+          const meta = COPSOQ_DEFINITION.items[itemId];
+          let val;
+          if (meta.reverse_coded) val = gaussRandom(6-mean, 0.8);
+          else val = gaussRandom(mean, 0.9);
+          resp.answers[itemId] = Math.min(5, Math.max(1, val));
+        }
+      }
+      allResponses.push(resp);
+    }
+  }
+  return allResponses;
+}
+
+function aggregateBySegment(responses, segmentKey) {
+  const groups = {};
+  for (const r of responses) {
+    const key = r[segmentKey] || 'Unknown';
+    if (!groups[key]) groups[key] = [];
+    groups[key].push(r);
+  }
+  const aggregates = {};
+  for (const [segVal, group] of Object.entries(groups)) {
+    const domainResults = {};
+    for (const construct of COPSOQ_DEFINITION.constructs) {
+      const scores = group.map(r => scoreConstruct(r.answers, construct, COPSOQ_DEFINITION.items)).filter(Boolean);
+      if (scores.length < MIN_GROUP_N) {
+        domainResults[construct.key] = { suppressed:true, n:scores.length };
+        continue;
+      }
+      const riskScores = scores.map(s=>s.riskScore);
+      const mean = riskScores.reduce((a,b)=>a+b,0)/riskScores.length;
+      const sorted = [...riskScores].sort((a,b)=>a-b);
+      const p25 = sorted[Math.floor(sorted.length*0.25)];
+      const p50 = sorted[Math.floor(sorted.length*0.5)];
+      const p75 = sorted[Math.floor(sorted.length*0.75)];
+      const pctHigh = riskScores.filter(s=>s>66).length / riskScores.length;
+      const std = Math.sqrt(riskScores.map(s=>(s-mean)**2).reduce((a,b)=>a+b,0)/riskScores.length);
+      const se = std / Math.sqrt(riskScores.length);
+      const ci95 = 1.96 * se;
+      let riskLevel;
+      if (mean <= 33) riskLevel = 'low';
+      else if (mean <= 66) riskLevel = 'moderate';
+      else riskLevel = 'high';
+      if (riskLevel==='moderate' && pctHigh >= 0.30) riskLevel = 'high';
+      domainResults[construct.key] = {
+        n:scores.length, mean:Math.round(mean*10)/10, p25:Math.round(p25*10)/10,
+        p50:Math.round(p50*10)/10, p75:Math.round(p75*10)/10,
+        pctHigh:Math.round(pctHigh*100), se:Math.round(se*10)/10, ci95:Math.round(ci95*10)/10,
+        riskLevel, suppressed:false, cautionFlag: ci95 > 15
+      };
+    }
+    aggregates[segVal] = { n:group.length, domains:domainResults };
+  }
+  return aggregates;
+}
+
+// ================================================================
+// SECTION 5: INTERVENTION DATABASE
+// ================================================================
+const INTERVENTIONS = {
+  quantitative_demands: {
+    primary: ["Conduct workload audit and redistribute tasks equitably","Implement realistic deadline-setting protocols","Introduce buffer time between project cycles"],
+    secondary: ["Train managers on workload monitoring conversations","Establish workload escalation pathways"],
+    tertiary: ["Provide access to stress management counselling via EAP","Consider temporary resource augmentation for acute periods"]
+  },
+  work_pace: {
+    primary: ["Review and optimize work processes to reduce unnecessary pace pressure","Implement micro-break policies","Assess staffing adequacy against workflow volume"],
+    secondary: ["Train teams in time management and prioritization","Introduce workflow management tools"],
+    tertiary: ["Refer to occupational health for stress-related symptoms"]
+  },
+  emotional_demands: {
+    primary: ["Implement structured debriefing after emotionally intensive work","Rotate emotionally demanding tasks where possible","Establish clear emotional boundaries in role descriptions"],
+    secondary: ["Train managers to recognize emotional exhaustion signs","Provide resilience and coping skills workshops"],
+    tertiary: ["Ensure EAP access and promote psychological support services","Consider clinical supervision for high-exposure roles"]
+  },
+  influence_at_work: {
+    primary: ["Increase participatory decision-making in team processes","Implement structured consultation on work planning","Allow more autonomy in task sequencing and method selection"],
+    secondary: ["Train managers in empowering leadership styles","Create suggestion and feedback channels"],
+    tertiary: ["Review organizational design for structural autonomy barriers"]
+  },
+  possibilities_for_development: {
+    primary: ["Implement individual development plans linked to career pathways","Increase access to skill-building opportunities","Enrich job design with learning-oriented tasks"],
+    secondary: ["Introduce mentoring and coaching programmes","Create cross-functional project opportunities"],
+    tertiary: ["Review promotion and development policies for fairness"]
+  },
+  role_clarity: {
+    primary: ["Conduct role clarity workshops for each team","Update and communicate job descriptions regularly","Implement structured onboarding with clear role expectations"],
+    secondary: ["Train managers on setting clear expectations","Introduce regular role review conversations"],
+    tertiary: ["Audit organizational structure for overlapping or ambiguous responsibilities"]
+  },
+  role_conflicts: {
+    primary: ["Clarify reporting lines and decision authority","Reduce conflicting demands from multiple managers","Implement priority-setting frameworks for competing demands"],
+    secondary: ["Train managers to coordinate cross-functional demands","Establish conflict resolution protocols"],
+    tertiary: ["Review matrix management structures for inherent conflicts"]
+  },
+  social_support: {
+    primary: ["Foster team-based work practices","Implement structured peer support systems","Create regular team connection opportunities"],
+    secondary: ["Train managers in supportive leadership behaviours","Introduce buddy systems for new employees"],
+    tertiary: ["Provide mediation for interpersonal difficulties","Ensure access to counselling services"]
+  },
+  quality_of_leadership: {
+    primary: ["Invest in leadership development programmes","Implement 360-degree feedback for managers","Clarify manager accountability for team wellbeing"],
+    secondary: ["Provide coaching for managers with development needs","Create leadership competency frameworks"],
+    tertiary: ["Address persistent leadership issues through HR processes"]
+  },
+  job_insecurity: {
+    primary: ["Improve transparency around organizational changes","Provide clear communication about job stability","Involve employees in change planning processes"],
+    secondary: ["Offer career resilience and employability workshops","Train managers in change communication"],
+    tertiary: ["Provide career counselling and transition support"]
+  },
+  work_life_conflict: {
+    primary: ["Review and improve flexible working policies","Implement right-to-disconnect practices","Audit overtime patterns and address structural causes"],
+    secondary: ["Train managers on boundary-setting conversations","Introduce work-life balance awareness programmes"],
+    tertiary: ["Provide family support and counselling services via EAP"]
+  },
+  sense_of_community: {
+    primary: ["Create structured opportunities for social interaction","Foster inclusive team culture through shared activities","Address isolation in remote or hybrid work setups"],
+    secondary: ["Train managers in community-building practices","Implement recognition and celebration rituals"],
+    tertiary: ["Address workplace exclusion or bullying through formal channels"]
+  }
+};
+
+// ================================================================
+// SECTION 6: REACT COMPONENTS
+// ================================================================
+
+// --- Icon Components ---
+const Icon = ({ name, size=18 }) => {
+  const icons = {
+    survey: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>,
+    dashboard: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>,
+    campaign: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>,
+    report: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10,9 9,9 8,9"/></svg>,
+    action: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/></svg>,
+    shield: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>,
+    alert: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>,
+    check: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="20,6 9,17 4,12"/></svg>,
+    download: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7,10 12,15 17,10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>,
+    plus: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>,
+    settings: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+  };
+  return icons[name] || null;
+};
+
+const riskColor = (level) => level==='high'?'var(--red-500)':level==='moderate'?'var(--amber-500)':'var(--green-500)';
+const riskBg = (level) => level==='high'?'var(--red-100)':level==='moderate'?'var(--amber-100)':'var(--green-100)';
+const riskColorHex = (score) => score>66?'#ef4444':score>33?'#f59e0b':'#22c55e';
+
+// --- Sidebar Component ---
+function Sidebar({ active, onNavigate }) {
+  const navItems = [
+    { key:'dashboard', icon:'dashboard', label:'Dashboard' },
+    { key:'survey', icon:'survey', label:'Take Survey' },
+    { key:'campaigns', icon:'campaign', label:'Campaigns' },
+    { key:'reports', icon:'report', label:'Reports' },
+    { key:'actions', icon:'action', label:'Action Plans' }
+  ];
+  return (
+    <div className="sidebar">
+      <div className="sidebar-logo">
+        Psychosocial Risk Framework
+        <span>ISO 45003-aligned</span>
+      </div>
+      <div className="sidebar-nav">
+        <div className="nav-section">Analysis</div>
+        {navItems.map(item => (
+          <div key={item.key} className={`nav-item ${active===item.key?'active':''}`} onClick={()=>onNavigate(item.key)}>
+            <Icon name={item.icon}/>{item.label}
+          </div>
+        ))}
+        <div className="nav-section">System</div>
+        <div className="nav-item" onClick={()=>onNavigate('settings')}><Icon name="settings"/>Settings</div>
+      </div>
+      <div style={{padding:'12px 16px',borderTop:'1px solid rgba(255,255,255,.1)',fontSize:'11px',color:'rgba(255,255,255,.4)'}}>
+        MVP v1.0 &middot; COPSOQ III
+      </div>
+    </div>
+  );
+}
+
+// --- Risk Gauge Component ---
+function RiskGauge({ score, level, label }) {
+  const angle = (score / 100) * 180;
+  const rad = (angle * Math.PI) / 180;
+  const cx=80, cy=75, r=60;
+  const x = cx - r * Math.cos(rad);
+  const y = cy - r * Math.sin(rad);
+  return (
+    <div style={{textAlign:'center'}}>
+      <svg width="160" height="95" viewBox="0 0 160 95">
+        <path d="M 20 75 A 60 60 0 0 1 140 75" fill="none" stroke="var(--gray-200)" strokeWidth="12" strokeLinecap="round"/>
+        <path d="M 20 75 A 60 60 0 0 1 73 15.4" fill="none" stroke="var(--green-500)" strokeWidth="12" strokeLinecap="round"/>
+        <path d="M 73 15.4 A 60 60 0 0 1 127 15.4" fill="none" stroke="var(--amber-500)" strokeWidth="12" strokeLinecap="round"/>
+        <path d="M 127 15.4 A 60 60 0 0 1 140 75" fill="none" stroke="var(--red-500)" strokeWidth="12" strokeLinecap="round"/>
+        <circle cx={x} cy={y} r="6" fill={riskColor(level)} stroke="#fff" strokeWidth="2"/>
+        <text x="80" y="68" textAnchor="middle" fontSize="22" fontWeight="700" fill="var(--gray-900)">{score}</text>
+        <text x="80" y="85" textAnchor="middle" fontSize="10" fill="var(--gray-500)" textTransform="uppercase">{label || level}</text>
+      </svg>
+    </div>
+  );
+}
+
+// --- Heatmap Component ---
+function Heatmap({ data, segments, constructs }) {
+  const cols = segments.length + 1;
+  return (
+    <div className="heatmap" style={{gridTemplateColumns:`160px repeat(${segments.length}, 1fr)`}}>
+      <div className="heatmap-header"></div>
+      {segments.map(s => <div key={s} className="heatmap-header">{s}</div>)}
+      {constructs.map(c => (
+        <React.Fragment key={c.key}>
+          <div className="heatmap-row-label">{c.label}</div>
+          {segments.map(seg => {
+            const d = data[seg]?.domains?.[c.key];
+            if (!d || d.suppressed) return <div key={seg} className="heatmap-cell" style={{background:'var(--gray-300)',color:'var(--gray-600)',fontSize:'10px'}}>n&lt;{MIN_GROUP_N}</div>;
+            return (
+              <div key={seg} className="heatmap-cell" style={{background:riskColorHex(d.mean),fontSize:'12px'}} title={`Mean: ${d.mean} | Risk: ${d.riskLevel} | n=${d.n}`}>
+                {d.mean}
+              </div>
+            );
+          })}
+        </React.Fragment>
+      ))}
+    </div>
+  );
+}
+
+// --- Bar Chart Component ---
+function HorizontalBarChart({ items, maxVal=100 }) {
+  return (
+    <div className="bar-chart">
+      {items.map((item, i) => (
+        <div key={i} className="bar-row">
+          <div className="bar-label">{item.label}</div>
+          <div className="bar-track">
+            <div className="bar-fill" style={{width:`${(item.value/maxVal)*100}%`,background:riskColorHex(item.value)}}>
+              <span className="bar-value">{item.value}</span>
+            </div>
+          </div>
+          <span className={`badge badge-${item.value>66?'high':item.value>33?'moderate':'low'}`} style={{minWidth:'68px',justifyContent:'center'}}>
+            {item.value>66?'High':item.value>33?'Moderate':'Low'}
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// --- Distribution Mini Chart ---
+function DistributionChart({ data }) {
+  if (!data || data.suppressed) return <div style={{color:'var(--gray-400)',fontSize:'12px'}}>Suppressed (n&lt;{MIN_GROUP_N})</div>;
+  const { p25, p50, p75, mean, ci95 } = data;
+  return (
+    <div style={{padding:'4px 0'}}>
+      <div style={{position:'relative',height:'28px',background:'var(--gray-100)',borderRadius:'4px',overflow:'hidden'}}>
+        <div style={{position:'absolute',left:`${p25}%`,width:`${p75-p25}%`,height:'100%',background:'rgba(59,130,246,0.2)',borderRadius:'2px'}}/>
+        <div style={{position:'absolute',left:`${p50}%`,width:'2px',height:'100%',background:'var(--blue-500)'}}/>
+        <div style={{position:'absolute',left:`${mean-0.5}%`,width:'8px',height:'8px',top:'10px',background:riskColorHex(mean),borderRadius:'50%',border:'2px solid #fff'}}/>
+      </div>
+      <div style={{display:'flex',justifyContent:'space-between',fontSize:'10px',color:'var(--gray-500)',marginTop:'2px'}}>
+        <span>P25: {p25}</span><span>Median: {p50}</span><span>P75: {p75}</span>
+      </div>
+      {data.cautionFlag && <div style={{fontSize:'10px',color:'var(--amber-600)',marginTop:'2px'}}>&#9888; CI width &gt;15 &mdash; interpret with caution</div>}
+    </div>
+  );
+}
+
+// --- Survey View ---
+function SurveyView({ onComplete }) {
+  const [started, setStarted] = useState(false);
+  const [currentConstruct, setCurrentConstruct] = useState(0);
+  const [answers, setAnswers] = useState({});
+  const [submitted, setSubmitted] = useState(false);
+  const [results, setResults] = useState(null);
+
+  const constructs = COPSOQ_DEFINITION.constructs;
+  const construct = constructs[currentConstruct];
+  const items = construct ? construct.items.map(id => COPSOQ_DEFINITION.items[id]) : [];
+  const totalItems = constructs.reduce((acc,c) => acc + c.items.length, 0);
+  const answeredItems = Object.keys(answers).length;
+  const progress = (answeredItems / totalItems) * 100;
+
+  const allCurrentAnswered = items.every(item => answers[item.id] !== undefined);
+  const scale = construct ? COPSOQ_DEFINITION.scales[items[0].scale] : null;
+
+  function handleAnswer(itemId, value) {
+    setAnswers(prev => ({...prev, [itemId]: value}));
+  }
+
+  function handleNext() {
+    if (currentConstruct < constructs.length - 1) setCurrentConstruct(prev => prev+1);
+  }
+  function handlePrev() {
+    if (currentConstruct > 0) setCurrentConstruct(prev => prev-1);
+  }
+  function handleSubmit() {
+    const res = scoreAllConstructs(answers, COPSOQ_DEFINITION);
+    const composite = computeCompositeRisk(res);
+    setResults({ domains: res, composite });
+    setSubmitted(true);
+    if (onComplete) onComplete(answers, res, composite);
+  }
+
+  if (submitted && results) {
+    return (
+      <div>
+        <div className="card" style={{marginBottom:'16px'}}>
+          <div className="card-header"><h3>Survey Complete</h3></div>
+          <div className="card-body" style={{textAlign:'center'}}>
+            <div style={{fontSize:'48px',marginBottom:'8px'}}>&#10003;</div>
+            <p style={{fontSize:'15px',color:'var(--gray-600)',marginBottom:'20px'}}>Thank you for completing the COPSOQ III Core survey. Your responses have been recorded anonymously.</p>
+            <RiskGauge score={results.composite.score} level={results.composite.level} label="Overall Risk"/>
+          </div>
+        </div>
+        <div className="card">
+          <div className="card-header"><h3>Your Domain Scores (Preview)</h3></div>
+          <div className="card-body">
+            <HorizontalBarChart items={constructs.map(c => ({
+              label: c.label,
+              value: results.domains[c.key]?.riskScore || 0
+            }))}/>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!started) {
+    return (
+      <div className="card" style={{maxWidth:'640px',margin:'40px auto'}}>
+        <div className="card-body" style={{textAlign:'center',padding:'40px'}}>
+          <div style={{width:'64px',height:'64px',borderRadius:'50%',background:'var(--blue-100)',display:'flex',alignItems:'center',justifyContent:'center',margin:'0 auto 20px'}}>
+            <Icon name="survey" size={28}/>
+          </div>
+          <h2 style={{fontSize:'22px',marginBottom:'8px'}}>COPSOQ III Core Survey</h2>
+          <p style={{color:'var(--gray-600)',marginBottom:'24px',maxWidth:'440px',margin:'0 auto 24px'}}>
+            This survey assesses psychosocial working conditions across 12 key domains. It takes approximately 8-10 minutes to complete.
+          </p>
+          <div className="anonymity-notice" style={{textAlign:'left',maxWidth:'440px',margin:'0 auto 24px'}}>
+            <Icon name="shield"/>
+            <div>
+              <p style={{fontWeight:600,marginBottom:'4px'}}>Anonymous &amp; Confidential</p>
+              <p>Your individual responses are never shared. Results are only reported at group level (minimum {MIN_GROUP_N} respondents) to protect your privacy.</p>
+            </div>
+          </div>
+          <button className="btn btn-primary btn-lg" onClick={()=>setStarted(true)}>Begin Survey</button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div style={{maxWidth:'700px',margin:'0 auto'}}>
+      <div style={{marginBottom:'16px'}}>
+        <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:'6px'}}>
+          <span style={{fontSize:'12px',fontWeight:600,color:'var(--gray-500)'}}>
+            Section {currentConstruct+1} of {constructs.length}: {construct.label}
+          </span>
+          <span style={{fontSize:'12px',color:'var(--gray-400)'}}>{Math.round(progress)}% complete</span>
+        </div>
+        <div className="progress-bar">
+          <div className="progress-fill" style={{width:`${progress}%`,background:'var(--blue-500)'}}/>
+        </div>
+      </div>
+
+      {items.map((item, idx) => (
+        <div key={item.id} className="survey-question">
+          <div className="q-number">Question {constructs.slice(0,currentConstruct).reduce((a,c)=>a+c.items.length,0)+idx+1} of {totalItems}</div>
+          <div className="q-text">{item.text}</div>
+          <div className="radio-group">
+            {scale.labels.map((label, li) => (
+              <div key={li} className={`radio-option ${answers[item.id]===li+1?'selected':''}`} onClick={()=>handleAnswer(item.id, li+1)}>
+                {label}
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
+
+      <div style={{display:'flex',justifyContent:'space-between',marginTop:'16px'}}>
+        <button className="btn btn-secondary" onClick={handlePrev} disabled={currentConstruct===0} style={{opacity:currentConstruct===0?0.4:1}}>Previous Section</button>
+        {currentConstruct < constructs.length - 1 ? (
+          <button className="btn btn-primary" onClick={handleNext} disabled={!allCurrentAnswered} style={{opacity:allCurrentAnswered?1:0.5}}>Next Section</button>
+        ) : (
+          <button className="btn btn-success btn-lg" onClick={handleSubmit} disabled={!allCurrentAnswered} style={{opacity:allCurrentAnswered?1:0.5}}>Submit Survey</button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// --- Dashboard View ---
+function DashboardView({ demoData, segmentAgg }) {
+  const [segmentBy, setSegmentBy] = useState('department');
+  const [selectedDomain, setSelectedDomain] = useState(null);
+
+  const agg = useMemo(() => {
+    if (!demoData || demoData.length === 0) return {};
+    return aggregateBySegment(demoData, segmentBy);
+  }, [demoData, segmentBy]);
+
+  const overallAgg = useMemo(() => {
+    if (!demoData || demoData.length === 0) return null;
+    return aggregateBySegment(demoData, '__all')[undefined] || aggregateBySegment(
+      demoData.map(d => ({...d, __all:'All'})), '__all'
+    )['All'];
+  }, [demoData]);
+
+  // compute overall by grouping all
+  const allAgg = useMemo(() => {
+    if (!demoData) return null;
+    const allGrouped = aggregateBySegment(demoData.map(d=>({...d, _all:'All'})), '_all');
+    return allGrouped['All'];
+  }, [demoData]);
+
+  const composite = useMemo(() => {
+    if (!allAgg) return null;
+    const domainRisks = {};
+    for (const [k,v] of Object.entries(allAgg.domains)) {
+      if (!v.suppressed) domainRisks[k] = { riskScore: v.mean };
+    }
+    return computeCompositeRisk(domainRisks);
+  }, [allAgg]);
+
+  const segments = Object.keys(agg).sort();
+  const constructs = COPSOQ_DEFINITION.constructs;
+
+  const topRisks = useMemo(() => {
+    if (!allAgg) return [];
+    return constructs
+      .map(c => ({ key:c.key, label:c.label, ...allAgg.domains[c.key] }))
+      .filter(d => !d.suppressed)
+      .sort((a,b) => b.mean - a.mean)
+      .slice(0, 5);
+  }, [allAgg]);
+
+  const highRiskCount = allAgg ? Object.values(allAgg.domains).filter(d => !d.suppressed && d.riskLevel==='high').length : 0;
+  const moderateRiskCount = allAgg ? Object.values(allAgg.domains).filter(d => !d.suppressed && d.riskLevel==='moderate').length : 0;
+
+  if (!demoData || demoData.length === 0) {
+    return (
+      <div className="empty-state">
+        <Icon name="dashboard" size={48}/>
+        <h3>No Data Available</h3>
+        <p>Generate demo data or wait for survey responses to populate the dashboard.</p>
+      </div>
+    );
+  }
+
+  return (
+    <div>
+      {/* KPI Cards */}
+      <div className="grid grid-4" style={{marginBottom:'20px'}}>
+        <div className="card stat-card">
+          <div className="stat-label">Total Respondents</div>
+          <div className="stat-value">{demoData.length}</div>
+          <div className="stat-sub">{segments.length} segments</div>
+        </div>
+        <div className="card stat-card">
+          <div className="stat-label">Composite Risk</div>
+          <div className="stat-value" style={{color:composite?riskColor(composite.level):'inherit'}}>
+            {composite?.score || '—'}
+          </div>
+          <div className="stat-sub">{composite ? <span className={`badge badge-${composite.level}`}>{composite.level}</span> : '—'}</div>
+        </div>
+        <div className="card stat-card">
+          <div className="stat-label">High Risk Domains</div>
+          <div className="stat-value" style={{color:'var(--red-600)'}}>{highRiskCount}</div>
+          <div className="stat-sub">of {constructs.length} domains</div>
+        </div>
+        <div className="card stat-card">
+          <div className="stat-label">Watch Domains</div>
+          <div className="stat-value" style={{color:'var(--amber-600)'}}>{moderateRiskCount}</div>
+          <div className="stat-sub">moderate risk</div>
+        </div>
+      </div>
+
+      {/* Composite Gauge + Top Risks */}
+      <div className="grid grid-2" style={{marginBottom:'20px'}}>
+        <div className="card">
+          <div className="card-header"><h3>Organization Risk Profile</h3></div>
+          <div className="card-body">
+            {composite && <RiskGauge score={composite.score} level={composite.level} label="Composite Risk"/>}
+            <div style={{marginTop:'16px',fontSize:'12px',color:'var(--gray-500)',textAlign:'center'}}>
+              Weighted average: Demands {COMPOSITE_WEIGHTS.demands*100}% | Role/Org {COMPOSITE_WEIGHTS.role_org*100}% | Leadership {COMPOSITE_WEIGHTS.leadership_support*100}% | Security {COMPOSITE_WEIGHTS.security_change*100}%
+            </div>
+          </div>
+        </div>
+        <div className="card">
+          <div className="card-header"><h3>Top 5 Risk Drivers</h3></div>
+          <div className="card-body">
+            <HorizontalBarChart items={topRisks.map(r => ({ label: r.label, value: r.mean }))}/>
+          </div>
+        </div>
+      </div>
+
+      {/* Heatmap */}
+      <div className="card" style={{marginBottom:'20px'}}>
+        <div className="card-header">
+          <h3>Domain Risk Heatmap</h3>
+          <div style={{display:'flex',gap:'8px',alignItems:'center'}}>
+            <label style={{fontSize:'12px',color:'var(--gray-500)'}}>Segment by:</label>
+            <select value={segmentBy} onChange={e=>setSegmentBy(e.target.value)} style={{padding:'4px 8px',border:'1px solid var(--gray-300)',borderRadius:'4px',fontSize:'12px'}}>
+              <option value="department">Department</option>
+              <option value="country">Country</option>
+            </select>
+          </div>
+        </div>
+        <div className="card-body" style={{overflowX:'auto'}}>
+          <Heatmap data={agg} segments={segments} constructs={constructs}/>
+          <div style={{display:'flex',gap:'16px',justifyContent:'center',marginTop:'12px',fontSize:'11px',color:'var(--gray-500)'}}>
+            <span><span style={{display:'inline-block',width:'12px',height:'12px',background:'var(--green-500)',borderRadius:'2px',verticalAlign:'middle',marginRight:'4px'}}/>Low (0-33)</span>
+            <span><span style={{display:'inline-block',width:'12px',height:'12px',background:'var(--amber-500)',borderRadius:'2px',verticalAlign:'middle',marginRight:'4px'}}/>Moderate (34-66)</span>
+            <span><span style={{display:'inline-block',width:'12px',height:'12px',background:'var(--red-500)',borderRadius:'2px',verticalAlign:'middle',marginRight:'4px'}}/>High (67-100)</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Domain Detail */}
+      <div className="card" style={{marginBottom:'20px'}}>
+        <div className="card-header">
+          <h3>Domain Detail Analysis</h3>
+          <select value={selectedDomain||''} onChange={e=>setSelectedDomain(e.target.value||null)} style={{padding:'4px 8px',border:'1px solid var(--gray-300)',borderRadius:'4px',fontSize:'12px'}}>
+            <option value="">Select domain...</option>
+            {constructs.map(c => <option key={c.key} value={c.key}>{c.label}</option>)}
+          </select>
+        </div>
+        <div className="card-body">
+          {selectedDomain ? (
+            <div>
+              <div className="grid grid-3" style={{marginBottom:'16px'}}>
+                {segments.map(seg => (
+                  <div key={seg} style={{padding:'12px',border:'1px solid var(--gray-200)',borderRadius:'6px'}}>
+                    <div style={{fontWeight:600,fontSize:'13px',marginBottom:'8px'}}>{seg}</div>
+                    <DistributionChart data={agg[seg]?.domains?.[selectedDomain]}/>
+                    {agg[seg]?.domains?.[selectedDomain] && !agg[seg].domains[selectedDomain].suppressed && (
+                      <div style={{fontSize:'11px',color:'var(--gray-500)',marginTop:'4px'}}>
+                        n={agg[seg].domains[selectedDomain].n} | High-risk: {agg[seg].domains[selectedDomain].pctHigh}%
+                        | SE: &plusmn;{agg[seg].domains[selectedDomain].se} | 95% CI: &plusmn;{agg[seg].domains[selectedDomain].ci95}
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div style={{textAlign:'center',padding:'24px',color:'var(--gray-400)',fontSize:'13px'}}>Select a domain above to see distribution details by segment</div>
+          )}
+        </div>
+      </div>
+
+      {/* Alert Flags */}
+      {allAgg && (
+        <div className="card">
+          <div className="card-header"><h3>Alert Flags</h3></div>
+          <div className="card-body">
+            {constructs.map(c => {
+              const d = allAgg.domains[c.key];
+              if (!d || d.suppressed) return null;
+              const alerts = [];
+              if (d.riskLevel === 'high') alerts.push({ type:'danger', msg:`${c.label}: High risk (score ${d.mean}/100) with ${d.pctHigh}% of respondents in high-risk band.`});
+              if (d.riskLevel === 'moderate' && d.pctHigh >= 25) alerts.push({ type:'warning', msg:`${c.label}: Moderate overall but ${d.pctHigh}% in high-risk band — monitor closely.`});
+              if (d.cautionFlag) alerts.push({ type:'info', msg:`${c.label}: Wide confidence interval (±${d.ci95}) — interpret with caution due to sample size.`});
+              return alerts.map((a,i) => (
+                <div key={`${c.key}-${i}`} className={`alert alert-${a.type==='danger'?'danger':a.type==='warning'?'warning':'info'}`}>
+                  <Icon name="alert" size={14}/> {a.msg}
+                </div>
+              ));
+            })}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// --- Campaign View ---
+function CampaignView() {
+  const [showModal, setShowModal] = useState(false);
+  const [campaigns] = useState([
+    { id:'C001', name:'Q1 2026 Assessment', instrument:'COPSOQ III Core', status:'active', start:'2026-01-15', end:'2026-02-28', responses:187, invited:240, segments:'3 depts, 3 countries' },
+    { id:'C002', name:'Q3 2025 Baseline', instrument:'COPSOQ III Core + HSE', status:'completed', start:'2025-07-01', end:'2025-08-15', responses:212, invited:250, segments:'3 depts, 3 countries' }
+  ]);
+
+  return (
+    <div>
+      <div style={{display:'flex',justifyContent:'space-between',marginBottom:'16px'}}>
+        <div>
+          <div className="section-title">Assessment Campaigns</div>
+        </div>
+        <button className="btn btn-primary" onClick={()=>setShowModal(true)}>
+          <Icon name="plus" size={14}/> New Campaign
+        </button>
+      </div>
+
+      <div className="card">
+        <table className="table">
+          <thead><tr>
+            <th>Campaign</th><th>Instrument</th><th>Status</th><th>Period</th><th>Responses</th><th>Rate</th><th>Actions</th>
+          </tr></thead>
+          <tbody>
+            {campaigns.map(c => (
+              <tr key={c.id}>
+                <td><strong>{c.name}</strong><br/><span style={{fontSize:'11px',color:'var(--gray-500)'}}>{c.segments}</span></td>
+                <td>{c.instrument}</td>
+                <td><span className={`badge ${c.status==='active'?'badge-info':'badge-low'}`}>{c.status}</span></td>
+                <td style={{fontSize:'12px'}}>{c.start} &mdash; {c.end}</td>
+                <td>{c.responses}/{c.invited}</td>
+                <td>
+                  <div style={{display:'flex',alignItems:'center',gap:'6px'}}>
+                    <div className="progress-bar" style={{width:'60px'}}>
+                      <div className="progress-fill" style={{width:`${(c.responses/c.invited)*100}%`,background:c.responses/c.invited>0.7?'var(--green-500)':'var(--amber-500)'}}/>
+                    </div>
+                    <span style={{fontSize:'12px'}}>{Math.round(c.responses/c.invited*100)}%</span>
+                  </div>
+                </td>
+                <td>
+                  <button className="btn btn-secondary btn-sm">View</button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      {showModal && (
+        <div className="modal-overlay" onClick={()=>setShowModal(false)}>
+          <div className="modal" onClick={e=>e.stopPropagation()}>
+            <h2>Create New Campaign</h2>
+            <div className="form-group">
+              <label className="form-label">Campaign Name</label>
+              <input className="form-input" placeholder="e.g., Q2 2026 Assessment"/>
+            </div>
+            <div className="form-group">
+              <label className="form-label">Organization</label>
+              <select className="form-select"><option>Acme Corporation</option></select>
+            </div>
+            <div className="form-group">
+              <label className="form-label">Survey Instrument</label>
+              <select className="form-select">
+                <option>COPSOQ III Core</option>
+                <option>COPSOQ III Core + HSE Management Standards</option>
+                <option>HSE Management Standards Only</option>
+              </select>
+            </div>
+            <div className="grid grid-2">
+              <div className="form-group">
+                <label className="form-label">Start Date</label>
+                <input className="form-input" type="date" defaultValue="2026-03-01"/>
+              </div>
+              <div className="form-group">
+                <label className="form-label">End Date</label>
+                <input className="form-input" type="date" defaultValue="2026-04-15"/>
+              </div>
+            </div>
+            <div className="form-group">
+              <label className="form-label">Population Filters</label>
+              <select className="form-select" multiple style={{height:'80px'}}>
+                <option>Engineering</option><option>Sales</option><option>Customer Service</option>
+                <option>HR</option><option>Management</option><option>Finance</option>
+              </select>
+            </div>
+            <div className="grid grid-2">
+              <div className="form-group">
+                <label className="form-label">Min Group Size (n)</label>
+                <input className="form-input" type="number" defaultValue="7" min="5"/>
+              </div>
+              <div className="form-group">
+                <label className="form-label">Reminder Cadence</label>
+                <select className="form-select">
+                  <option>Weekly</option><option>Bi-weekly</option><option>None</option>
+                </select>
+              </div>
+            </div>
+            <div className="form-group">
+              <label className="form-label">Mode</label>
+              <select className="form-select">
+                <option>Anonymous (recommended)</option><option>Pseudonymous</option>
+              </select>
+            </div>
+            <div style={{display:'flex',gap:'8px',justifyContent:'flex-end',marginTop:'20px'}}>
+              <button className="btn btn-secondary" onClick={()=>setShowModal(false)}>Cancel</button>
+              <button className="btn btn-primary" onClick={()=>setShowModal(false)}>Create Campaign</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// --- Report View ---
+function ReportView({ demoData }) {
+  const [generating, setGenerating] = useState(false);
+  const [generated, setGenerated] = useState(false);
+
+  const allAgg = useMemo(() => {
+    if (!demoData) return null;
+    const grouped = aggregateBySegment(demoData.map(d=>({...d, _all:'All'})), '_all');
+    return grouped['All'];
+  }, [demoData]);
+
+  const composite = useMemo(() => {
+    if (!allAgg) return null;
+    const domainRisks = {};
+    for (const [k,v] of Object.entries(allAgg.domains)) {
+      if (!v.suppressed) domainRisks[k] = { riskScore: v.mean };
+    }
+    return computeCompositeRisk(domainRisks);
+  }, [allAgg]);
+
+  const prioritized = useMemo(() => {
+    if (!allAgg) return [];
+    return COPSOQ_DEFINITION.constructs
+      .map(c => {
+        const d = allAgg.domains[c.key];
+        if (!d || d.suppressed) return null;
+        const priority = computePriority(d.mean, 0, d.pctHigh/100);
+        return { ...c, ...d, priority: Math.round(priority*10)/10 };
+      })
+      .filter(Boolean)
+      .sort((a,b) => b.priority - a.priority);
+  }, [allAgg]);
+
+  function handleGenerate() {
+    setGenerating(true);
+    setTimeout(() => { setGenerating(false); setGenerated(true); }, 1500);
+  }
+
+  function exportCSV() {
+    if (!allAgg) return;
+    let csv = 'Domain,Direction,Mean Risk Score,Risk Level,N,Pct High Risk,P25,P50,P75,SE,95% CI\n';
+    for (const c of COPSOQ_DEFINITION.constructs) {
+      const d = allAgg.domains[c.key];
+      if (!d || d.suppressed) continue;
+      csv += `"${c.label}",${c.direction},${d.mean},${d.riskLevel},${d.n},${d.pctHigh}%,${d.p25},${d.p50},${d.p75},${d.se},±${d.ci95}\n`;
+    }
+    const blob = new Blob([csv], {type:'text/csv'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'psychosocial_risk_report.csv'; a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function exportJSON() {
+    if (!allAgg) return;
+    const data = {
+      generated_at: new Date().toISOString(),
+      composite_risk: composite,
+      domains: {},
+      methodology: { instrument:'COPSOQ_III_CORE', scoring:'TRD_v1_0', thresholds:RISK_THRESHOLDS }
+    };
+    for (const c of COPSOQ_DEFINITION.constructs) {
+      const d = allAgg.domains[c.key];
+      if (!d || d.suppressed) continue;
+      data.domains[c.key] = { label:c.label, direction:c.direction, ...d };
+    }
+    const blob = new Blob([JSON.stringify(data,null,2)], {type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'psychosocial_risk_report.json'; a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  if (!demoData || demoData.length === 0) {
+    return (
+      <div className="empty-state">
+        <Icon name="report" size={48}/>
+        <h3>No Data for Report</h3>
+        <p>Generate demo data from the dashboard to create a report.</p>
+      </div>
+    );
+  }
+
+  return (
+    <div>
+      <div style={{display:'flex',justifyContent:'space-between',marginBottom:'16px'}}>
+        <div className="section-title">Report Generation</div>
+        <div style={{display:'flex',gap:'8px'}}>
+          <button className="btn btn-secondary btn-sm" onClick={exportCSV}><Icon name="download" size={14}/> CSV</button>
+          <button className="btn btn-secondary btn-sm" onClick={exportJSON}><Icon name="download" size={14}/> JSON</button>
+          <button className="btn btn-primary" onClick={handleGenerate} disabled={generating}>
+            {generating ? 'Generating...' : 'Generate PDF Report'}
+          </button>
+        </div>
+      </div>
+
+      {generated && (
+        <div className="alert alert-info" style={{marginBottom:'16px'}}>
+          <Icon name="check" size={14}/> Report generated successfully. In production, this would produce a downloadable PDF.
+        </div>
+      )}
+
+      {/* Executive Summary */}
+      <div className="card" style={{marginBottom:'16px'}}>
+        <div className="card-header"><h3>Executive Summary</h3><span className="wave-tag">Wave: Q1 2026</span></div>
+        <div className="card-body">
+          <div style={{display:'flex',gap:'24px',alignItems:'center',marginBottom:'16px'}}>
+            {composite && <RiskGauge score={composite.score} level={composite.level} label="Org Risk"/>}
+            <div style={{flex:1}}>
+              <p style={{fontSize:'14px',color:'var(--gray-700)',lineHeight:'1.6'}}>
+                Based on {demoData.length} respondents across {Object.keys(aggregateBySegment(demoData,'department')).length} departments,
+                the organization's composite psychosocial risk score is <strong style={{color:riskColor(composite?.level)}}>{composite?.score}/100 ({composite?.level} risk)</strong>.
+              </p>
+              <p style={{fontSize:'14px',color:'var(--gray-700)',lineHeight:'1.6',marginTop:'8px'}}>
+                {prioritized.filter(p=>p.riskLevel==='high').length} domain(s) are classified as high risk requiring priority intervention,
+                and {prioritized.filter(p=>p.riskLevel==='moderate').length} domain(s) are at moderate risk requiring monitoring.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Domain Score Table */}
+      <div className="card" style={{marginBottom:'16px'}}>
+        <div className="card-header"><h3>Domain Risk Scores</h3></div>
+        <div className="card-body" style={{padding:0}}>
+          <table className="table">
+            <thead><tr>
+              <th>Domain</th><th>Direction</th><th>Risk Score</th><th>Risk Level</th><th>n</th><th>% High Risk</th><th>95% CI</th><th>Priority</th>
+            </tr></thead>
+            <tbody>
+              {prioritized.map(d => (
+                <tr key={d.key}>
+                  <td><strong>{d.label}</strong></td>
+                  <td><span style={{fontSize:'11px',color:'var(--gray-500)'}}>{d.direction}</span></td>
+                  <td>
+                    <div style={{display:'flex',alignItems:'center',gap:'6px'}}>
+                      <div className="progress-bar" style={{width:'60px'}}>
+                        <div className="progress-fill" style={{width:`${d.mean}%`,background:riskColorHex(d.mean)}}/>
+                      </div>
+                      <span style={{fontWeight:600,fontSize:'13px'}}>{d.mean}</span>
+                    </div>
+                  </td>
+                  <td><span className={`badge badge-${d.riskLevel}`}>{d.riskLevel}</span></td>
+                  <td>{d.n}</td>
+                  <td>{d.pctHigh}%</td>
+                  <td style={{fontSize:'12px'}}>&plusmn;{d.ci95}{d.cautionFlag && ' ⚠'}</td>
+                  <td><strong>{d.priority}</strong></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* Priority Action Matrix */}
+      <div className="card" style={{marginBottom:'16px'}}>
+        <div className="card-header"><h3>Priority Action Matrix</h3></div>
+        <div className="card-body">
+          <p style={{fontSize:'12px',color:'var(--gray-500)',marginBottom:'12px'}}>
+            Priority = 0.5 &times; MeanRisk + 0.3 &times; TrendDelta + 0.2 &times; Prevalence (per TRD &sect;6.3)
+          </p>
+          <HorizontalBarChart items={prioritized.slice(0,8).map(d => ({label:d.label, value:d.priority}))}/>
+        </div>
+      </div>
+
+      {/* Interventions */}
+      <div className="card">
+        <div className="card-header"><h3>Suggested Interventions</h3></div>
+        <div className="card-body">
+          {prioritized.filter(d => d.riskLevel !== 'low').slice(0,5).map(d => (
+            <div key={d.key} style={{marginBottom:'20px'}}>
+              <div style={{display:'flex',alignItems:'center',gap:'8px',marginBottom:'8px'}}>
+                <span className={`badge badge-${d.riskLevel}`}>{d.riskLevel}</span>
+                <strong>{d.label}</strong>
+                <span style={{fontSize:'12px',color:'var(--gray-500)'}}>Score: {d.mean}/100</span>
+              </div>
+              {INTERVENTIONS[d.key] && (
+                <div>
+                  {INTERVENTIONS[d.key].primary?.slice(0,2).map((txt,i) => (
+                    <div key={i} className="intervention-card primary"><h4>Primary Prevention</h4><p>{txt}</p></div>
+                  ))}
+                  {INTERVENTIONS[d.key].secondary?.slice(0,1).map((txt,i) => (
+                    <div key={i} className="intervention-card secondary"><h4>Secondary Prevention</h4><p>{txt}</p></div>
+                  ))}
+                  {d.riskLevel === 'high' && INTERVENTIONS[d.key].tertiary?.slice(0,1).map((txt,i) => (
+                    <div key={i} className="intervention-card tertiary"><h4>Tertiary Signposting</h4><p>{txt}</p></div>
+                  ))}
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// --- Action Plan View ---
+function ActionPlanView({ demoData }) {
+  const [actions, setActions] = useState([
+    { id:1, domain:'emotional_demands', description:'Implement structured debriefing for Customer Service team', owner:'Sarah Chen', due:'2026-04-15', status:'in_progress', scope:'Customer Service' },
+    { id:2, domain:'work_pace', description:'Conduct workload audit for Sales department', owner:'James Wilson', due:'2026-03-30', status:'open', scope:'Sales' },
+    { id:3, domain:'influence_at_work', description:'Introduce participatory decision-making workshops', owner:'Maria Schmidt', due:'2026-05-01', status:'open', scope:'Customer Service' },
+    { id:4, domain:'quality_of_leadership', description:'Launch 360-feedback programme for all managers', owner:'HR Team', due:'2026-06-01', status:'open', scope:'All Departments' },
+    { id:5, domain:'work_life_conflict', description:'Review and implement right-to-disconnect policy', owner:'Legal/HR', due:'2026-04-30', status:'in_progress', scope:'Organization-wide' },
+    { id:6, domain:'quantitative_demands', description:'Hire 3 additional staff for peak periods', owner:'James Wilson', due:'2026-05-15', status:'open', scope:'Sales' }
+  ]);
+  const [filter, setFilter] = useState('all');
+  const [showModal, setShowModal] = useState(false);
+
+  const filtered = filter === 'all' ? actions : actions.filter(a => a.status === filter);
+
+  function cycleStatus(id) {
+    setActions(prev => prev.map(a => {
+      if (a.id !== id) return a;
+      const next = a.status === 'open' ? 'in_progress' : a.status === 'in_progress' ? 'done' : 'open';
+      return {...a, status: next};
+    }));
+  }
+
+  return (
+    <div>
+      <div style={{display:'flex',justifyContent:'space-between',marginBottom:'16px'}}>
+        <div style={{display:'flex',gap:'8px',alignItems:'center'}}>
+          <div className="section-title" style={{margin:0}}>Action Plan Items</div>
+          <div style={{display:'flex',gap:'4px',marginLeft:'16px'}}>
+            {['all','open','in_progress','done'].map(f => (
+              <button key={f} className={`btn btn-sm ${filter===f?'btn-primary':'btn-secondary'}`} onClick={()=>setFilter(f)}>
+                {f==='all'?'All':f==='in_progress'?'In Progress':f.charAt(0).toUpperCase()+f.slice(1)}
+              </button>
+            ))}
+          </div>
+        </div>
+        <button className="btn btn-primary" onClick={()=>setShowModal(true)}>
+          <Icon name="plus" size={14}/> Add Action
+        </button>
+      </div>
+
+      <div className="card">
+        <table className="table">
+          <thead><tr>
+            <th>Domain</th><th>Action</th><th>Owner</th><th>Scope</th><th>Due</th><th>Status</th><th></th>
+          </tr></thead>
+          <tbody>
+            {filtered.map(a => (
+              <tr key={a.id}>
+                <td><span className="badge badge-info" style={{fontSize:'10px'}}>{CONSTRUCT_LABELS[a.domain]||a.domain}</span></td>
+                <td style={{maxWidth:'300px'}}>{a.description}</td>
+                <td>{a.owner}</td>
+                <td style={{fontSize:'12px'}}>{a.scope}</td>
+                <td style={{fontSize:'12px'}}>{a.due}</td>
+                <td>
+                  <span className={`action-status status-${a.status==='in_progress'?'progress':a.status}`} style={{cursor:'pointer'}} onClick={()=>cycleStatus(a.id)}>
+                    {a.status==='open'?'Open':a.status==='in_progress'?'In Progress':'Done'}
+                  </span>
+                </td>
+                <td><button className="btn btn-secondary btn-sm" onClick={()=>cycleStatus(a.id)}>Update</button></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div className="card" style={{marginTop:'16px'}}>
+        <div className="card-header"><h3>Reassessment Plan</h3></div>
+        <div className="card-body">
+          <div className="alert alert-info">
+            <Icon name="action" size={14}/>
+            <div>
+              <strong>Recommended reassessment:</strong> 6-12 months from current wave (suggested date: August-September 2026).
+              Focus on domains currently at High risk to measure intervention effectiveness. Include trend comparison with current baseline.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {showModal && (
+        <div className="modal-overlay" onClick={()=>setShowModal(false)}>
+          <div className="modal" onClick={e=>e.stopPropagation()}>
+            <h2>Add Action Item</h2>
+            <div className="form-group">
+              <label className="form-label">Domain</label>
+              <select className="form-select">
+                {COPSOQ_DEFINITION.constructs.map(c => <option key={c.key} value={c.key}>{c.label}</option>)}
+              </select>
+            </div>
+            <div className="form-group">
+              <label className="form-label">Description</label>
+              <textarea className="form-input" rows="3" placeholder="Describe the intervention or action..."/>
+            </div>
+            <div className="grid grid-2">
+              <div className="form-group">
+                <label className="form-label">Owner</label>
+                <input className="form-input" placeholder="Name or team"/>
+              </div>
+              <div className="form-group">
+                <label className="form-label">Due Date</label>
+                <input className="form-input" type="date"/>
+              </div>
+            </div>
+            <div className="form-group">
+              <label className="form-label">Affected Population</label>
+              <input className="form-input" placeholder="e.g., Customer Service, All Departments"/>
+            </div>
+            <div style={{display:'flex',gap:'8px',justifyContent:'flex-end',marginTop:'20px'}}>
+              <button className="btn btn-secondary" onClick={()=>setShowModal(false)}>Cancel</button>
+              <button className="btn btn-primary" onClick={()=>setShowModal(false)}>Add Action</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// --- Settings View ---
+function SettingsView() {
+  return (
+    <div style={{maxWidth:'640px'}}>
+      <div className="section-title">Configuration</div>
+      <div className="card" style={{marginBottom:'16px'}}>
+        <div className="card-header"><h3>Risk Thresholds</h3></div>
+        <div className="card-body">
+          <div className="grid grid-3" style={{marginBottom:'16px'}}>
+            <div className="form-group">
+              <label className="form-label">Low Risk Upper Bound</label>
+              <input className="form-input" type="number" defaultValue="33"/>
+            </div>
+            <div className="form-group">
+              <label className="form-label">Moderate Risk Upper Bound</label>
+              <input className="form-input" type="number" defaultValue="66"/>
+            </div>
+            <div className="form-group">
+              <label className="form-label">Min Group Size (n)</label>
+              <input className="form-input" type="number" defaultValue="7"/>
+            </div>
+          </div>
+          <div className="alert alert-info">
+            <Icon name="shield" size={14}/> Default thresholds follow TRD &sect;5.4. Escalation rule: Moderate domains with &ge;30% high-risk prevalence are escalated to High.
+          </div>
+        </div>
+      </div>
+
+      <div className="card" style={{marginBottom:'16px'}}>
+        <div className="card-header"><h3>Composite Risk Weights</h3></div>
+        <div className="card-body">
+          <div className="grid grid-2">
+            <div className="form-group"><label className="form-label">Demands Cluster</label><input className="form-input" type="number" defaultValue="35" step="5" min="0" max="100"/></div>
+            <div className="form-group"><label className="form-label">Role/Organization Cluster</label><input className="form-input" type="number" defaultValue="20" step="5" min="0" max="100"/></div>
+            <div className="form-group"><label className="form-label">Leadership/Support Cluster</label><input className="form-input" type="number" defaultValue="25" step="5" min="0" max="100"/></div>
+            <div className="form-group"><label className="form-label">Security/Change Cluster</label><input className="form-input" type="number" defaultValue="20" step="5" min="0" max="100"/></div>
+          </div>
+        </div>
+      </div>
+
+      <div className="card" style={{marginBottom:'16px'}}>
+        <div className="card-header"><h3>Data Quality Rules</h3></div>
+        <div className="card-body">
+          <div className="grid grid-2">
+            <div className="form-group">
+              <label className="form-label">Straight-lining Threshold</label>
+              <input className="form-input" type="number" defaultValue="85" min="50" max="100"/>
+              <span style={{fontSize:'11px',color:'var(--gray-500)'}}>% same response to flag</span>
+            </div>
+            <div className="form-group">
+              <label className="form-label">Min Completion Time (sec)</label>
+              <input className="form-input" type="number" defaultValue="120"/>
+              <span style={{fontSize:'11px',color:'var(--gray-500)'}}>Below = speeding flag</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="card">
+        <div className="card-header"><h3>RBAC Roles</h3></div>
+        <div className="card-body">
+          <table className="table">
+            <thead><tr><th>Role</th><th>Access Level</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Super Admin</strong></td><td>Full</td><td>System configuration, all data</td></tr>
+              <tr><td><strong>Org Admin</strong></td><td>Organization</td><td>Campaign management, org-level reports</td></tr>
+              <tr><td><strong>Psychologist Analyst</strong></td><td>Analysis</td><td>Full analytics, interpretation, action planning</td></tr>
+              <tr><td><strong>Manager</strong></td><td>Restricted</td><td>Aggregated results for eligible scopes only</td></tr>
+              <tr><td><strong>Read-only Executive</strong></td><td>View only</td><td>Executive summaries and composite scores</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ================================================================
+// SECTION 7: MAIN APP
+// ================================================================
+function App() {
+  const [view, setView] = useState('dashboard');
+  const [demoData, setDemoData] = useState(null);
+  const [demoLoaded, setDemoLoaded] = useState(false);
+
+  function loadDemoData() {
+    const data = generateSyntheticData(240);
+    setDemoData(data);
+    setDemoLoaded(true);
+  }
+
+  function handleSurveyComplete(answers, results, composite) {
+    // In production, this would POST to the backend
+    console.log('Survey completed', { answers, results, composite });
+  }
+
+  const viewTitles = {
+    dashboard: 'Dashboard',
+    survey: 'Survey',
+    campaigns: 'Campaign Management',
+    reports: 'Reports',
+    actions: 'Action Plans',
+    settings: 'Settings'
+  };
+
+  return (
+    <div className="app">
+      <Sidebar active={view} onNavigate={setView}/>
+      <div className="main">
+        <div className="topbar">
+          <h1>{viewTitles[view]}</h1>
+          <div className="topbar-actions">
+            {!demoLoaded && (
+              <button className="btn btn-primary btn-sm" onClick={loadDemoData}>
+                Load Demo Data (240 respondents)
+              </button>
+            )}
+            {demoLoaded && (
+              <span style={{fontSize:'12px',color:'var(--green-600)',display:'flex',alignItems:'center',gap:'4px'}}>
+                <Icon name="check" size={14}/> Demo data loaded ({demoData?.length} respondents)
+              </span>
+            )}
+          </div>
+        </div>
+        <div className="content">
+          {view === 'dashboard' && <DashboardView demoData={demoData}/>}
+          {view === 'survey' && <SurveyView onComplete={handleSurveyComplete}/>}
+          {view === 'campaigns' && <CampaignView/>}
+          {view === 'reports' && <ReportView demoData={demoData}/>}
+          {view === 'actions' && <ActionPlanView demoData={demoData}/>}
+          {view === 'settings' && <SettingsView/>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(<App/>);
+</script>
+</body>
+</html>
